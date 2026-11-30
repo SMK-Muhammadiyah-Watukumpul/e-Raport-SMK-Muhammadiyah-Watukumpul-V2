@@ -1064,6 +1064,7 @@
         margin: 0 !important;
       }
       .topbar,
+      .no-print
       .sync-banner,
       .subtab-bar,
       .student-form-bar,
@@ -9778,8 +9779,7 @@
           ${!ui.printBiodataAllKelas ? renderBiodataEditorForm(activeStudent, "wali") : ""}
 
           <div style="font-weight:700; font-size:0.9rem; color:var(--blue-deep); margin:12px 0 8px;">
-            Pratinjau Halaman Cetak Biodata Murid (Format Rapor Kurikulum Merdeka A4):
-          </div>
+            <div class="no-print">Pratinjau Halaman Cetak Biodata Murid (Format Rapor Kurikulum Merdeka A4):</div>
           <div class="rapor-sheet-wrap">
             ${targets.map(st => buildBiodataA4Sheet(st)).join("")}
           </div>
