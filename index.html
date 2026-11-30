@@ -1064,7 +1064,6 @@
         margin: 0 !important;
       }
       .topbar,
-      .no-print,
       .sync-banner,
       .subtab-bar,
       .student-form-bar,
@@ -8120,7 +8119,7 @@
           </header>
 
           <main class="container">
-            <div class="sync-banner">
+            <div class="sync-banner no-print">
               <div>
                 <strong>Status Sistem:</strong> Penyimpanan Lokal Aktif &bull; KKM: <code>${esc(db.config.kkm)}</code> &bull; Total Siswa: <code>${db.students.length}</code> &bull; Total Mapel: <code>${db.mapelList.length}</code>
               </div>
