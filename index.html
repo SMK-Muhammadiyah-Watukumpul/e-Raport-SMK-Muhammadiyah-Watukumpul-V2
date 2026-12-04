@@ -10743,7 +10743,52 @@
         }
       }
 
-      render();
+      const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbywFpegpaAWF3t7P9IFIqX8kN-vg7KO6lSglvtquJFAHumquadiYXz4fO2ELMWkuKLw/exec";
+
+    // Otomatis kirim ke Google Sheets setiap kali aplikasi menyimpan data ke localStorage
+    const originalSetItem = localStorage.setItem.bind(localStorage);
+    let syncTimer;
+    localStorage.setItem = function(key, value) {
+      originalSetItem(key, value);
+      clearTimeout(syncTimer);
+      syncTimer = setTimeout(async () => {
+        const payload = {};
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          payload[k] = localStorage.getItem(k);
+        }
+        try {
+          await fetch(GOOGLE_SCRIPT_URL, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          console.log("Tersinkron ke Google Sheets");
+        } catch (err) {
+          console.error("Gagal kirim ke Sheets:", err);
+        }
+      }, 1500);
+    };
+
+    // Tarik data terbaru dari Google Sheets saat web dibuka
+    async function tarikDataDariSheets() {
+      try {
+        const response = await fetch(GOOGLE_SCRIPT_URL);
+        const cloudData = await response.json();
+        if (cloudData && Object.keys(cloudData).length > 0 && cloudData.status !== "empty") {
+          Object.keys(cloudData).forEach(key => {
+            originalSetItem(key, typeof cloudData[key] === 'string' ? cloudData[key] : JSON.stringify(cloudData[key]));
+          });
+          render();
+        }
+      } catch (err) {
+        console.error("Gagal memuat data dari Sheets:", err);
+      }
+    }
+
+    render();
+    tarikDataDariSheets();
     })();
   </script>
 </body>
