@@ -10745,9 +10745,21 @@
 
       const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbywFpegpaAWF3t7P9IFIqX8kN-vg7KO6lSglvtquJFAHumquadiYXz4fO2ELMWkuKLw/exec";
 
-    // Otomatis kirim ke Google Sheets setiap kali aplikasi menyimpan data ke localStorage
     const originalSetItem = localStorage.setItem.bind(localStorage);
     let syncTimer;
+    let sedangMengetik = false;
+
+    // Deteksi jika guru sedang mengetik di kotak input agar tampilan tidak ter-refresh mendadak
+    document.addEventListener("focusin", (e) => {
+      if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA" || e.target.tagName === "SELECT") {
+        sedangMengetik = true;
+      }
+    });
+    document.addEventListener("focusout", () => {
+      sedangMengetik = false;
+    });
+
+    // Otomatis kirim ke Google Sheets saat menyimpan, lalu tarik hasil gabungannya
     localStorage.setItem = function(key, value) {
       originalSetItem(key, value);
       clearTimeout(syncTimer);
@@ -10764,23 +10776,33 @@
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(payload)
           });
-          console.log("Tersinkron ke Google Sheets");
+          console.log("Tersinkron & digabung ke Google Sheets");
+          // Tarik kembali versi gabungan terbaru 1 detik setelah kirim
+          setTimeout(() => tarikDataDariSheets(true), 1000);
         } catch (err) {
           console.error("Gagal kirim ke Sheets:", err);
         }
-      }, 1500);
+      }, 1200);
     };
 
-    // Tarik data terbaru dari Google Sheets saat web dibuka
-    async function tarikDataDariSheets() {
+    // Tarik data terbaru dari Google Sheets
+    async function tarikDataDariSheets(silent = false) {
+      if (silent && sedangMengetik) return; // Jangan ganggu jika guru sedang mengetik
       try {
         const response = await fetch(GOOGLE_SCRIPT_URL);
         const cloudData = await response.json();
         if (cloudData && Object.keys(cloudData).length > 0 && cloudData.status !== "empty") {
+          let adaPerubahan = false;
           Object.keys(cloudData).forEach(key => {
-            originalSetItem(key, typeof cloudData[key] === 'string' ? cloudData[key] : JSON.stringify(cloudData[key]));
+            const nilaiBaru = typeof cloudData[key] === 'string' ? cloudData[key] : JSON.stringify(cloudData[key]);
+            if (localStorage.getItem(key) !== nilaiBaru) {
+              originalSetItem(key, nilaiBaru);
+              adaPerubahan = true;
+            }
           });
-          render();
+          if (adaPerubahan && !sedangMengetik) {
+            render();
+          }
         }
       } catch (err) {
         console.error("Gagal memuat data dari Sheets:", err);
@@ -10789,6 +10811,8 @@
 
     render();
     tarikDataDariSheets();
+    // Cek pembaruan dari guru lain secara otomatis di latar belakang setiap 30 detik
+    setInterval(() => tarikDataDariSheets(true), 30000);
     })();
   </script>
 </body>
