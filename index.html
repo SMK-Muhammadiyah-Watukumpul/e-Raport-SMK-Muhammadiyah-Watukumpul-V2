@@ -1117,6 +1117,60 @@
         page-break-after: auto;
       }
     }
+    @media print {
+    @page {
+      size: A4 portrait;
+      margin: 5mm 8mm;
+    }
+
+    .rapor-sheet-content {
+      page-break-inside: avoid !important;
+      break-inside: avoid !important;
+      page-break-after: always !important;
+      break-after: page !important;
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+
+    .rapor-sheet-content:last-child {
+      page-break-after: auto !important;
+      break-after: auto !important;
+    }
+
+    .rapor-kop {
+      margin-bottom: 4px !important;
+      padding-bottom: 4px !important;
+    }
+
+    .rapor-kop img {
+      max-height: 58px !important;
+      width: auto !important;
+    }
+
+    .rapor-kop-text p,
+    .rapor-kop-text h2 {
+      line-height: 1.15 !important;
+      margin-top: 0 !important;
+      margin-bottom: 1px !important;
+    }
+
+    .rapor-judul-doc {
+      margin: 4px 0 6px !important;
+      font-size: 0.95rem !important;
+    }
+
+    .rapor-sheet-content table {
+      border-collapse: collapse !important;
+      border-spacing: 0 !important;
+    }
+
+    .rapor-sheet-content td {
+      padding-top: 1px !important;
+      padding-bottom: 1px !important;
+      line-height: 1.15 !important;
+      font-size: 10pt !important;
+    }
+  }
   </style>
   <script defer src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 </head>
